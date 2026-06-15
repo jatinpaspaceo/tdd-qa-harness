@@ -28,6 +28,14 @@ qa_config_file() {
   fi
 }
 
+# Return 0 if the given file is valid JSON, 1 otherwise (or if missing).
+# Lets callers surface a clear error instead of silently no-opping on a typo.
+qa_config_valid() {
+  local file="$1"
+  [ -f "$file" ] || return 1
+  jq empty "$file" >/dev/null 2>&1
+}
+
 # Read a newline-separated list of changed files on stdin and decide whether any
 # of them is "watched" by the given config (JSON string, arg 1).
 #   - watch.paths × watch.ext both set -> match ^(<paths>)/.*\.(<ext>)$

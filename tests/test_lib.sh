@@ -51,3 +51,18 @@ if printf '' | qa_watch_match "$cfg2"; then
 else
   assert_eq "qa_watch_match empty input no-match" "no-match" "no-match"
 fi
+
+# --- qa_config_valid: returns 0 for valid JSON, 1 for malformed ---
+good="$(make_project '{"gates":[]}')"
+if qa_config_valid "$good/qa-harness.json"; then
+  assert_eq "qa_config_valid accepts valid JSON" "ok" "ok"
+else
+  assert_eq "qa_config_valid accepts valid JSON" "ok" "rejected"
+fi
+
+bad="$(mktemp -d)"; printf '{ "gates": [ , ] }\n' > "$bad/qa-harness.json"   # malformed
+if qa_config_valid "$bad/qa-harness.json"; then
+  assert_eq "qa_config_valid rejects malformed JSON" "rejected" "accepted"
+else
+  assert_eq "qa_config_valid rejects malformed JSON" "rejected" "rejected"
+fi

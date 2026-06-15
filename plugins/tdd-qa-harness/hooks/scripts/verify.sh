@@ -22,6 +22,13 @@ active="$(printf '%s' "$input" | jq -r '.stop_hook_active // false' 2>/dev/null)
 root="$(qa_project_root)"
 config_file="$(qa_config_file "$root")"
 [ -z "$config_file" ] && exit 0          # not opted in
+
+# Broken config: warn (don't trap the user in a block loop over a typo), then bail.
+if ! qa_config_valid "$config_file"; then
+  printf 'qa-harness.json is invalid JSON — QA gates skipped. Fix it with: jq . %s' "$config_file" \
+    | jq -Rs '{systemMessage: .}'
+  exit 0
+fi
 config="$(cat "$config_file")"
 
 # Only verify when a watched file has uncommitted/untracked changes.

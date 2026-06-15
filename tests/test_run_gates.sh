@@ -29,6 +29,12 @@ proj="$(make_project '')"
 out="$(CLAUDE_PROJECT_DIR="$proj" bash "$RUN" 2>&1)"; rc=$?
 assert_eq "run-gates no-op without config" "0" "$rc"
 
+# --- invalid JSON config -> clear error, exit 1 (not a silent no-op) ---
+proj="$(make_project 'totally { not json')"
+out="$(CLAUDE_PROJECT_DIR="$proj" bash "$RUN" 2>&1)"; rc=$?
+assert_eq "run-gates exit 1 on invalid config" "1" "$rc"
+assert_contains "run-gates reports invalid config" "$out" "invalid"
+
 # --- failing gate output is captured into the report ---
 cfg='{"gates":[{"name":"Noise","command":"echo BOOM_MARKER; exit 3"}]}'
 proj="$(make_project "$cfg")"

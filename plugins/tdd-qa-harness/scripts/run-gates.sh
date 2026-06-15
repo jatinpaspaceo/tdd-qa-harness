@@ -17,6 +17,13 @@ config_file="$(qa_config_file "$root")"
 # Not opted in -> nothing to do.
 [ -z "$config_file" ] && exit 0
 
+# Opted in but the config is broken -> say so loudly instead of silently no-opping.
+if ! qa_config_valid "$config_file"; then
+  printf '### qa-harness.json: invalid JSON\nFix the syntax in %s (run: jq . %s) — gates were skipped.\n' \
+    "$config_file" "$config_file"
+  exit 1
+fi
+
 config="$(cat "$config_file")"
 count="$(printf '%s' "$config" | jq -r '(.gates // []) | length' 2>/dev/null)"
 [ -z "$count" ] && count=0
