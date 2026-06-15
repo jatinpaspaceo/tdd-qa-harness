@@ -1,0 +1,17 @@
+{
+  "name": "tdd-qa-harness",
+  "metadata": {
+    "description": "Single-plugin marketplace for tdd-qa-harness — config-driven TDD reminders and automatic QA gate verification for any repo."
+  },
+  "owner": {
+    "name": "Jatin Spaceo",
+    "url": "https://github.com/jatinpaspaceo"
+  },
+  "plugins": [
+    {
+      "name": "tdd-qa-harness",
+      "source": "./plugins/tdd-qa-harness",
+      "description": "Config-driven TDD/QA harness (hooks + bundled TDD skill + /qa-init + /qa-gates)."
+    }
+  ]
+}

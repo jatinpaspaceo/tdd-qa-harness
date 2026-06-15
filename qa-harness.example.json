@@ -1,0 +1,15 @@
+{
+  "watch": {
+    "paths": ["app", "tests"],
+    "ext": ["php"]
+  },
+  "gates": [
+    { "name": "Style",  "command": "vendor/bin/pint --test", "fixHint": "vendor/bin/pint" },
+    { "name": "Static", "command": "vendor/bin/phpstan analyse --no-progress" },
+    { "name": "Tests",  "command": "php artisan test" }
+  ],
+  "remind": {
+    "framework": "laravel",
+    "notes": "landlord_id scoping on every query; validate via FormRequest; store timestamps in UTC."
+  }
+}

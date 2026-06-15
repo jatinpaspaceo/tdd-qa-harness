@@ -1,0 +1,56 @@
+# CI workflow — scaffolded by tdd-qa-harness `/qa-init`.
+# Self-contained: reads qa-harness.json and runs each gate as a server-side backstop
+# mirroring the local pre-commit hook + Stop hook. Adjust `services`, language setup,
+# and dependency install for your stack (the commented Laravel block is an example).
+name: qa
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+
+    # --- Example services/setup for a Laravel project (uncomment + adapt) -------------
+    # services:
+    #   mysql:
+    #     image: mysql:8
+    #     env:
+    #       MYSQL_DATABASE: testing
+    #       MYSQL_ROOT_PASSWORD: root
+    #     ports: ["3306:3306"]
+    #     options: >-
+    #       --health-cmd="mysqladmin ping" --health-interval=10s
+    #       --health-timeout=5s --health-retries=5
+    # ----------------------------------------------------------------------------------
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # --- Language toolchain: pick the one(s) your gates need --------------------------
+      # - uses: shivammathur/setup-php@v2
+      #   with: { php-version: '8.3' }
+      # - run: composer install --no-interaction --prefer-dist
+      #
+      # - uses: actions/setup-node@v4
+      #   with: { node-version: '20' }
+      # - run: npm ci
+      # ----------------------------------------------------------------------------------
+
+      - name: Install jq
+        run: sudo apt-get update && sudo apt-get install -y jq
+
+      - name: Run QA gates from qa-harness.json
+        run: |
+          set -euo pipefail
+          count="$(jq -r '(.gates // []) | length' qa-harness.json)"
+          failed=0
+          for i in $(seq 0 $((count - 1))); do
+            name="$(jq -r ".gates[$i].name" qa-harness.json)"
+            cmd="$(jq -r ".gates[$i].command" qa-harness.json)"
+            echo "::group::$name"
+            if sh -c "$cmd"; then echo "$name: passed"; else echo "$name: FAILED"; failed=1; fi
+            echo "::endgroup::"
+          done
+          exit "$failed"

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Deterministic pre-commit gate — scaffolded by tdd-qa-harness `/qa-init`.
+# Self-contained (does NOT depend on the plugin): reads qa-harness.json at the
+# repo root and runs each gate. Blocks the commit if any gate is red.
+# Activate with: git config core.hooksPath scripts/git-hooks
+set -uo pipefail
+
+root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+config="$root/qa-harness.json"
+[ -f "$config" ] || exit 0   # not opted in -> don't block
+
+if ! command -v jq >/dev/null 2>&1; then
+  echo "pre-commit: jq is required to read qa-harness.json" >&2
+  exit 1
+fi
+
+cd "$root" || exit 1
+count="$(jq -r '(.gates // []) | length' "$config")"
+[ "$count" -eq 0 ] && exit 0
+
+failed=0
+i=0
+while [ "$i" -lt "$count" ]; do
+  name="$(jq -r ".gates[$i].name // (\"gate $i\")" "$config")"
+  command="$(jq -r ".gates[$i].command // empty" "$config")"
+  fixhint="$(jq -r ".gates[$i].fixHint // empty" "$config")"
+  i=$((i + 1))
+  [ -z "$command" ] && continue
+
+  printf '• %s … ' "$name"
+  if out="$(sh -c "$command" 2>&1)"; then
+    printf 'ok\n'
+  else
+    failed=1
+    printf 'FAILED\n'
+    printf '%s\n' "$out" | tail -n 25
+    [ -n "$fixhint" ] && printf 'fix: %s\n' "$fixhint"
+  fi
+done
+
+if [ "$failed" -ne 0 ]; then
+  echo "pre-commit: QA gates failed — commit blocked." >&2
+  exit 1
+fi
+exit 0

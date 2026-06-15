@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/remind.sh\"",
+            "timeout": 10,
+            "statusMessage": "Applying TDD discipline"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/verify.sh\"",
+            "timeout": 180,
+            "statusMessage": "TDD verify: running QA gates"
+          }
+        ]
+      }
+    ]
+  }
+}
