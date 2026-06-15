@@ -19,6 +19,10 @@ assert_eq "plugin.json has name" "tdd-qa-harness" "$(jq -r '.name // empty' "$PM
 ver="$(jq -r '.version // empty' "$PMAN" 2>/dev/null)"
 assert_not_contains "plugin.json has a version" "x${ver}" "x$"   # non-empty
 
+# --- plugin.json publish metadata (for community-marketplace submission) ---
+assert_eq "plugin.json declares license" "MIT" "$(jq -r '.license // empty' "$PMAN" 2>/dev/null)"
+assert_contains "plugin.json declares repository" "$(jq -r '.repository // empty' "$PMAN" 2>/dev/null)" "jatinpaspaceo/tdd-qa-harness"
+
 # --- hooks.json wires both events to plugin-root-relative scripts ---
 ups="$(jq -r '.hooks.UserPromptSubmit[0].hooks[0].command // empty' "$HOOKS" 2>/dev/null)"
 stp="$(jq -r '.hooks.Stop[0].hooks[0].command // empty' "$HOOKS" 2>/dev/null)"

@@ -7,5 +7,7 @@
     "url": "https://github.com/jatinpaspaceo"
   },
   "homepage": "https://github.com/jatinpaspaceo/tdd-qa-harness",
+  "repository": "https://github.com/jatinpaspaceo/tdd-qa-harness",
+  "license": "MIT",
   "keywords": ["tdd", "qa", "testing", "hooks", "ci", "quality-gates"]
 }
