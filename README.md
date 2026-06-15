@@ -13,6 +13,10 @@ dropping a single `qa-harness.json` at its root — no per-project plugin code.
 | **tdd** skill | on demand | Bundled RED/GREEN/REFACTOR discipline. |
 | `/qa-init` | command | Detects the stack and scaffolds `qa-harness.json` + an optional git pre-commit hook + CI. |
 | `/qa-gates` | command | Runs all gates on demand (handy before pushing). |
+| `/qa-status` | command | Doctor: shows opt-in state, config validity, watched paths, and each gate's tool availability (✓/⚠). |
+
+If `qa-harness.json` is present but invalid JSON, the hooks don't silently no-op — `/qa-gates` errors
+clearly and the Stop hook warns (without blocking you). Run `/qa-status` to see exactly what's wrong.
 
 **No `qa-harness.json` → every hook no-ops.** Harmless in repos that haven't opted in.
 
@@ -46,6 +50,12 @@ Enable it globally; each repo opts in per-project with its own `qa-harness.json`
 - **`remind.notes`** — free-text project guardrails appended to every TDD reminder.
 
 `qa-harness.json` is a QA config (not a Claude file) — **commit it** so your team and CI share it.
+
+Add a `$schema` line for editor autocomplete + inline validation in VS Code and friends:
+
+```json
+{ "$schema": "https://raw.githubusercontent.com/jatinpaspaceo/tdd-qa-harness/main/qa-harness.schema.json" }
+```
 
 ### Extending
 

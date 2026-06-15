@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/jatinpaspaceo/tdd-qa-harness/main/qa-harness.schema.json",
   "watch": {
     "paths": ["app", "tests"],
     "ext": ["php"]

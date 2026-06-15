@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/jatinpaspaceo/tdd-qa-harness/main/qa-harness.schema.json",
+  "title": "qa-harness.json",
+  "description": "Per-project configuration for the tdd-qa-harness Claude Code plugin.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional reference to this JSON Schema, for editor autocomplete/validation."
+    },
+    "watch": {
+      "type": "object",
+      "description": "Which changed files trigger the Stop-hook gate run. Omit watch.paths to run on any change.",
+      "additionalProperties": false,
+      "properties": {
+        "paths": {
+          "type": "array",
+          "description": "Top-level directories to watch (e.g. app, tests, src).",
+          "items": { "type": "string" }
+        },
+        "ext": {
+          "type": "array",
+          "description": "File extensions (without the dot) that count, e.g. php, ts.",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "gates": {
+      "type": "array",
+      "description": "Ordered QA gates. Each is a shell command run from the repo root; non-zero exit = failure.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["command"],
+        "properties": {
+          "name": { "type": "string", "description": "Display label for the gate." },
+          "command": { "type": "string", "description": "Shell command to run (from repo root)." },
+          "fixHint": { "type": "string", "description": "Shown when the gate fails, e.g. an auto-fix command." }
+        }
+      }
+    },
+    "remind": {
+      "type": "object",
+      "description": "Project guidance injected into the per-task TDD reminder.",
+      "additionalProperties": false,
+      "properties": {
+        "framework": { "type": "string", "description": "Framework label, e.g. laravel, yii2, node." },
+        "notes": { "type": "string", "description": "Free-text project guardrails appended to every reminder." }
+      }
+    }
+  }
+}

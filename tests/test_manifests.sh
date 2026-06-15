@@ -34,3 +34,12 @@ assert_contains "Stop uses CLAUDE_PLUGIN_ROOT"         "$stp" "CLAUDE_PLUGIN_ROO
 # --- marketplace lists this plugin ---
 pname="$(jq -r '.plugins[0].name // empty' "$MKT" 2>/dev/null)"
 assert_eq "marketplace lists the plugin" "tdd-qa-harness" "$pname"
+
+# --- JSON Schema for qa-harness.json ---
+SCHEMA="$REPO_DIR/qa-harness.schema.json"
+assert_eq "schema is valid JSON" "ok" "$(valid_json "$SCHEMA")"
+assert_contains "schema declares a draft" "$(jq -r '."$schema" // empty' "$SCHEMA" 2>/dev/null)" "json-schema.org"
+assert_contains "schema defines gates" "$(jq -r '.properties.gates.type // empty' "$SCHEMA" 2>/dev/null)" "array"
+assert_contains "schema defines watch" "$(jq -r '.properties.watch.type // empty' "$SCHEMA" 2>/dev/null)" "object"
+# example config references the schema for editor autocomplete/validation
+assert_contains "example config has \$schema" "$(jq -r '."$schema" // empty' "$EXAMPLE" 2>/dev/null)" "qa-harness.schema.json"

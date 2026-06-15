@@ -1,6 +1,6 @@
 {
   "name": "tdd-qa-harness",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Config-driven TDD/QA harness: per-task TDD reminders, automatic gate verification on turn end, a bundled TDD skill, and /qa-init + /qa-gates commands. Any repo opts in with a root qa-harness.json.",
   "author": {
     "name": "Jatin Spaceo",
